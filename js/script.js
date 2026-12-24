@@ -6,13 +6,15 @@ const CONFIG = {
   bio: ["Thank you for stopping by ♡"],
   enterText: "click to enter...",
 
-  background: "assets/video/bg.mp4",
-  avatar: "https://i.postimg.cc/sxG3ZjQj/Female.png",
+  // ảnh (đường dẫn hoặc link), hoặc video .mp4 / .webm
+  background: "https://i.postimg.cc/hGFnP3Qh/jiu-baosanha-puwo-xusanai-jiu-bao-zhu-xiao-mo-xie-lian-xi.png",
+  backgroundFit: "left",                 // "left": nhân vật đứng bên trái, "cover": phủ kín trang
+  avatar: "https://i.postimg.cc/mkkJSQ15/jiu-baosanha-puwo-xusanai-jiu-bao-zhu-xiao-mo-xie-lian-xi-1-1.png",
   decoration: "butterfly",
 
   discord: {
     username: "aoikiyora",
-    avatar: "https://i.postimg.cc/sxG3ZjQj/Female.png",
+    avatar: "https://i.postimg.cc/mkkJSQ15/jiu-baosanha-puwo-xusanai-jiu-bao-zhu-xiao-mo-xie-lian-xi-1-1.png",
     activity: "Thanks for flower",
     status: "online",
     userId: "",
@@ -22,10 +24,10 @@ const CONFIG = {
   socials: [
     { icon: "facebook", label: "Facebook", color: "#0866ff", url: "https://www.facebook.com/AoiKiyora" },
     { icon: "youtube",  label: "YouTube",  color: "#ff0000", url: "https://www.youtube.com/@AoiKiyora?sub_confirmation=1" },
-    { icon: "discord",  label: "Discord",  color: "#7b86ff", url: "https://www.discord.com/invite/hxrQ4PTkWA" },
-    { icon: "tiktok",   label: "TikTok",   color: "#ffffff", url: "https://www.tiktok.com/@aoikiyora" },
-    { icon: "twitch",   label: "Twitch",   color: "#a970ff", url: "https://www.twitch.tv/aoi_kiyora" },
-    { icon: "squares",  label: "ZyPage",   color: "#8fb8ff", url: "https://zypage.com/aoikiyora" },
+    { icon: "discord",  label: "Discord",  color: "#5865f2", url: "https://www.discord.com/invite/hxrQ4PTkWA" },
+    { icon: "tiktok",   label: "TikTok",   color: "#111318", url: "https://www.tiktok.com/@aoikiyora" },
+    { icon: "twitch",   label: "Twitch",   color: "#9146ff", url: "https://www.twitch.tv/aoi_kiyora" },
+    { icon: "squares",  label: "ZyPage",   color: "#3f74c9", url: "https://zypage.com/aoikiyora" },
   ],
 
   // Thêm nhiều bài vào danh sách để dùng nút trước / tiếp
@@ -35,9 +37,8 @@ const CONFIG = {
   volume: 0.5,
 
   viewsBase: 79,                         // số khởi đầu, cộng số lần mở trên trình duyệt này
-  snowflakes: 16,                        // 0 = tắt tuyết
+  hearts: 14,                            // số trái tim bay, 0 = tắt
   tilt: true,                            // card nghiêng theo chuột
-  cardBlur: 16,                          // độ mờ nền sau card (px)
 };
 
 /* ============================================================ */
@@ -87,7 +88,6 @@ function setImage(box, src, fallback) {
 document.title = CONFIG.name;
 $("enterText").textContent = CONFIG.enterText;
 $("name").textContent = CONFIG.name;
-document.documentElement.style.setProperty("--card-blur", CONFIG.cardBlur + "px");
 setImage($("avatar"), CONFIG.avatar, CONFIG.name);
 
 $("butterflies").hidden = CONFIG.decoration !== "butterfly";
@@ -99,6 +99,7 @@ if (!$("decoration").hidden && CONFIG.decoration !== "hearts") {
   $("decoration").replaceChildren(img);
 }
 
+document.body.classList.toggle("bg-left", CONFIG.backgroundFit === "left");
 if (CONFIG.background) {
   const isVideo = /\.(mp4|webm)$/i.test(CONFIG.background);
   const el = document.createElement(isVideo ? "video" : "img");
@@ -125,10 +126,9 @@ for (const s of CONFIG.socials) {
       }
     };
   }
-  el.dataset.label = s.label;
-  el.setAttribute("aria-label", s.label);
   el.style.setProperty("--c", s.color);
-  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BACKING[s.icon] || ""}<path fill-rule="${s.icon === "squares" ? "evenodd" : "nonzero"}" d="${ICONS[s.icon]}"/></svg>`;
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${BACKING[s.icon] || ""}<path fill-rule="${s.icon === "squares" ? "evenodd" : "nonzero"}" d="${ICONS[s.icon]}"/></svg><span></span>`;
+  el.lastChild.textContent = s.label;
   $("socials").append(el);
 }
 
@@ -273,33 +273,28 @@ showVolume();
 $("enter").onclick = () => {
   if (document.body.classList.contains("entered")) return;
   document.body.classList.add("entered");
-  $("page").inert = $("volume").inert = false;
+  $("page").inert = false;
   if (hasMusic) play();
   typeBio();
 };
 
-/* ---------- Nghiêng card + vệt sáng theo chuột ---------- */
+/* ---------- Nghiêng card theo chuột ---------- */
 if (CONFIG.tilt && !calm && matchMedia("(hover: hover)").matches) {
   const stack = $("stack");
-  const cards = document.querySelectorAll(".card");
   // Tính theo cửa sổ, không theo card đang xoay, để không bị giật
   addEventListener("pointermove", (e) => {
     const x = e.clientX / innerWidth - 0.5;
     const y = e.clientY / innerHeight - 0.5;
-    stack.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 5}deg)`;
-    for (const card of cards) {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", e.clientX - r.left + "px");
-      card.style.setProperty("--my", e.clientY - r.top + "px");
-    }
+    stack.style.transform = `rotateY(${x * 3}deg) rotateX(${-y * 2.5}deg)`;
   });
   document.documentElement.addEventListener("pointerleave", () => { stack.style.transform = ""; });
 }
 
-/* ---------- Tuyết rơi ---------- */
-if (CONFIG.snowflakes > 0 && !calm) {
-  const canvas = $("snow");
+/* ---------- Trái tim bay lên ---------- */
+if (CONFIG.hearts > 0 && !calm) {
+  const canvas = $("hearts");
   const ctx = canvas.getContext("2d");
+  const heart = new Path2D("M0 10C-18-3-13-17-5-15-2-14 0-11 0-9 0-11 2-14 5-15 13-17 18-3 0 10Z");
   let w, h;
   const resize = () => {
     const dpr = devicePixelRatio || 1;
@@ -310,32 +305,25 @@ if (CONFIG.snowflakes > 0 && !calm) {
   addEventListener("resize", resize);
   resize();
 
-  const flakes = Array.from({ length: CONFIG.snowflakes }, () => ({
+  const items = Array.from({ length: CONFIG.hearts }, () => ({
     x: Math.random(), y: Math.random() * h,
-    r: 6 + Math.random() * 4, speed: 28 + Math.random() * 35, phase: Math.random() * 6.28,
+    size: 0.4 + Math.random() * 0.7, speed: 14 + Math.random() * 22, phase: Math.random() * 6.28,
   }));
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(255,255,255,.9)";
-    ctx.shadowColor = "rgba(70,50,70,.8)";
-    ctx.shadowBlur = 3;
-    ctx.lineWidth = 1.3;
-    for (const f of flakes) {
-      f.y += f.speed * dt;
-      if (f.y > h + 12) { f.y = -12; f.x = Math.random(); }
+    ctx.fillStyle = "#f4b3bd";
+    for (const f of items) {
+      f.y -= f.speed * dt;
+      if (f.y < -24) { f.y = h + 24; f.x = Math.random(); }
       ctx.save();
-      ctx.translate(f.x * w + Math.sin(now / 1400 + f.phase) * 16, f.y);
-      ctx.rotate(now / 3500 + f.phase);
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        ctx.moveTo(0, 0); ctx.lineTo(0, -f.r);
-        ctx.moveTo(-f.r * 0.3, -f.r * 0.9); ctx.lineTo(0, -f.r * 0.6); ctx.lineTo(f.r * 0.3, -f.r * 0.9);
-        ctx.rotate(Math.PI / 3);
-      }
-      ctx.stroke();
+      ctx.globalAlpha = 0.75 * Math.min(1, Math.max(0, f.y / (h * 0.3)));
+      ctx.translate(f.x * w + Math.sin(now / 1600 + f.phase) * 16, f.y);
+      ctx.rotate(Math.sin(now / 1900 + f.phase) * 0.35);
+      ctx.scale(f.size, f.size);
+      ctx.fill(heart);
       ctx.restore();
     }
     requestAnimationFrame(frame);

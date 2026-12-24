@@ -4,9 +4,9 @@ Trang cá nhân một trang, lấy cảm hứng từ [guns.lol](https://guns.lol
 
 ## Tính năng
 
-- Nền video hoặc ảnh, tuyết rơi, màn hình "click to enter"
-- Card kính mờ nghiêng theo chuột
-- Avatar có viền chuyển màu, bướm vỗ cánh và đốm sáng
+- Nền ảnh hoặc video, trái tim bay, màn hình "click to enter"
+- Nhân vật đứng bên trái, card thông tin bên phải nghiêng nhẹ theo chuột
+- Avatar viền vàng, bướm vỗ cánh và đốm sáng
 - Dòng giới thiệu tự gõ chữ
 - Trình phát nhạc: phát/dừng, tua, chuyển bài, âm lượng
 - Khung Discord, có thể hiện trạng thái thật qua [Lanyard](https://github.com/Phineas/lanyard)
@@ -21,10 +21,8 @@ Trang cá nhân một trang, lấy cảm hứng từ [guns.lol](https://guns.lol
 ├── js/
 │   └── script.js        # phần CONFIG ở đầu file
 └── assets/
-    ├── music/
-    │   └── montagem-nada-tropica.mp3
-    └── video/
-        └── bg.mp4
+    └── music/
+        └── montagem-nada-tropica.mp3
 ```
 
 ## Chạy thử
@@ -38,7 +36,8 @@ Sửa phần `CONFIG` ở đầu `js/script.js`:
 | Mục | Ý nghĩa |
 |---|---|
 | `name`, `bio` | Tên và các câu giới thiệu (nhiều câu sẽ gõ lần lượt) |
-| `background` | Đường dẫn ảnh, hoặc video `.mp4` / `.webm` |
+| `background` | Đường dẫn hoặc link ảnh, hoặc video `.mp4` / `.webm` |
+| `backgroundFit` | `"left"`: nhân vật đứng bên trái; `"cover"`: phủ kín trang |
 | `avatar` | Đường dẫn hoặc link ảnh đại diện |
 | `decoration` | `"butterfly"`, `"hearts"`, `"none"` hoặc link khung PNG/GIF |
 | `discord` | Tên, ảnh, dòng trạng thái; điền `userId` để lấy dữ liệu thật |
@@ -46,8 +45,8 @@ Sửa phần `CONFIG` ở đầu `js/script.js`:
 | `tracks` | Danh sách nhạc: `title`, `src`, `cover` |
 | `volume` | Âm lượng ban đầu, từ `0` đến `1` |
 | `viewsBase` | Số lượt xem khởi đầu |
-| `snowflakes` | Số bông tuyết, `0` để tắt |
-| `tilt`, `cardBlur` | Hiệu ứng nghiêng và độ mờ của card |
+| `hearts` | Số trái tim bay, `0` để tắt |
+| `tilt` | Hiệu ứng nghiêng của card |
 
 Tiêu đề tab, mô tả và icon trang nằm trong thẻ `<head>` của `index.html`.
 
@@ -67,7 +66,7 @@ Sau ít phút, trang sẽ có tại `https://<tên-github>.github.io/<tên-repo>
 ## Nguồn
 
 - Icon: [Simple Icons](https://simpleicons.org/)
-- Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
+- Font: [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c)
 - Nhạc, video nền và hình ảnh thuộc về tác giả tương ứng.
 
 ## Liên hệ
