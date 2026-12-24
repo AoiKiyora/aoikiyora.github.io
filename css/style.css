@@ -58,6 +58,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .entered .enter { opacity: 0; visibility: hidden; }
 @keyframes float { 50% { transform: translateY(-7px); } }
 
+/* Chặn kéo thả và nhấn giữ để lưu ảnh */
+.protect img { -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; pointer-events: none; }
+
 /* Bố cục */
 .page {
   position: relative; z-index: 2;

@@ -46,6 +46,7 @@ Sửa phần `CONFIG` ở đầu `js/script.js`:
 | `volume` | Âm lượng ban đầu, từ `0` đến `1` |
 | `viewsBase` | Số lượt xem khởi đầu |
 | `hearts` | Số trái tim bay, `0` để tắt |
+| `protectImages` | Chặn chuột phải, kéo thả và nhấn giữ để lưu ảnh (`true` / `false`) |
 | `tilt` | Hiệu ứng nghiêng của card |
 
 Tiêu đề tab, mô tả và icon trang nằm trong thẻ `<head>` của `index.html`.

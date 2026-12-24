@@ -38,6 +38,7 @@ const CONFIG = {
 
   viewsBase: 79,                         // số khởi đầu, cộng số lần mở trên trình duyệt này
   hearts: 14,                            // số trái tim bay, 0 = tắt
+  protectImages: true,                   // chặn chuột phải, kéo thả, nhấn giữ để lưu ảnh
   tilt: true,                            // card nghiêng theo chuột
 };
 
@@ -82,6 +83,18 @@ function setImage(box, src, fallback) {
   img.alt = "";
   img.onload = () => { if (box.dataset.src === src) box.replaceChildren(img); };
   img.src = src;
+}
+
+/* ---------- Chặn lưu ảnh ---------- */
+// Chỉ cản người dùng thông thường, không chặn được chụp màn hình hay F12
+if (CONFIG.protectImages) {
+  document.body.classList.add("protect");
+  document.addEventListener("contextmenu", (e) => {
+    if (!e.target.closest("a, input")) e.preventDefault();   // link vẫn mở menu bình thường
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.nodeName === "IMG") e.preventDefault();
+  });
 }
 
 /* ---------- Nội dung ---------- */
