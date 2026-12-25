@@ -39,7 +39,7 @@ const CONFIG = {
   viewsBase: 79,                         // số khởi đầu, cộng số lần mở trên trình duyệt này
   hearts: 14,                            // số trái tim bay, 0 = tắt
   protectImages: true,                   // chặn chuột phải, kéo thả, nhấn giữ để lưu ảnh
-  tilt: true,                            // card nghiêng theo chuột
+  tilt: true,                            // nghiêng 3D theo chuột, tự đung đưa trên điện thoại
 };
 
 /* ============================================================ */
@@ -291,23 +291,56 @@ $("enter").onclick = () => {
   typeBio();
 };
 
-/* ---------- Nghiêng card theo chuột ---------- */
-if (CONFIG.tilt && !calm && matchMedia("(hover: hover)").matches) {
-  const stack = $("stack");
+/* ---------- Nghiêng 3D theo chuột ---------- */
+// Hướng nghiêng từ -1 đến 1. CSS dùng --px, --py để xoay card, đổi cạnh dày, bóng và ánh sáng
+const view = { x: 0, y: 0 };
+if (CONFIG.tilt && !calm) {
+  const root = document.documentElement;
+  let pointer = null;     // null: không có chuột (điện thoại, chuột rời trang) thì tự đung đưa
+  let held = false;       // đang kéo thanh nhạc hoặc âm lượng thì giữ yên card
   // Tính theo cửa sổ, không theo card đang xoay, để không bị giật
   addEventListener("pointermove", (e) => {
-    const x = e.clientX / innerWidth - 0.5;
-    const y = e.clientY / innerHeight - 0.5;
-    stack.style.transform = `rotateY(${x * 3}deg) rotateX(${-y * 2.5}deg)`;
+    if (e.pointerType === "touch") return;
+    pointer = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 };
   });
-  document.documentElement.addEventListener("pointerleave", () => { stack.style.transform = ""; });
+  root.addEventListener("pointerleave", () => { pointer = null; });
+  addEventListener("pointerdown", (e) => { held = e.target instanceof HTMLInputElement; });
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => { held = false; });
+
+  let last = performance.now();
+  const follow = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!held) {
+      const goal = pointer || { x: Math.sin(now / 1900) * 0.45, y: Math.cos(now / 2500) * 0.35 };
+      const ease = 1 - Math.exp(-dt * (pointer ? 7 : 2));
+      view.x += (goal.x - view.x) * ease;
+      view.y += (goal.y - view.y) * ease;
+      root.style.setProperty("--px", view.x.toFixed(4));
+      root.style.setProperty("--py", view.y.toFixed(4));
+    }
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
 }
 
-/* ---------- Trái tim bay lên ---------- */
+/* ---------- Trái tim 3D bay lên ---------- */
 if (CONFIG.hearts > 0 && !calm) {
   const canvas = $("hearts");
   const ctx = canvas.getContext("2d");
   const heart = new Path2D("M0 10C-18-3-13-17-5-15-2-14 0-11 0-9 0-11 2-14 5-15 13-17 18-3 0 10Z");
+  const LAYERS = 9, THICK = 11;          // xếp nhiều lát mỏng để tạo khối
+  // Tim ở xa nhạt màu hơn tim ở gần
+  const paint = (light, base, dark) => {
+    const face = ctx.createRadialGradient(-5, -10, 0, -1, -4, 17);
+    face.addColorStop(0, light);
+    face.addColorStop(0.45, base);
+    face.addColorStop(1, dark);
+    return { face, side: dark };
+  };
+  const NEAR = paint("#fff3f5", "#f6b1bd", "#dd8397");
+  const FAR = paint("#ffffff", "#f8d3da", "#e9b4c0");
+
   let w, h;
   const resize = () => {
     const dpr = devicePixelRatio || 1;
@@ -318,25 +351,41 @@ if (CONFIG.hearts > 0 && !calm) {
   addEventListener("resize", resize);
   resize();
 
+  // z: 0 là xa, 1 là gần. Vẽ từ xa tới gần. Tim lắc qua lại khoảng 57 độ, không xoay hẳn sang cạnh
   const items = Array.from({ length: CONFIG.hearts }, () => ({
-    x: Math.random(), y: Math.random() * h,
-    size: 0.4 + Math.random() * 0.7, speed: 14 + Math.random() * 22, phase: Math.random() * 6.28,
-  }));
+    x: Math.random(), y: Math.random() * h, z: Math.random(),
+    speed: 14 + Math.random() * 10, turn: 0.5 + Math.random() * 0.7, phase: Math.random() * 6.28,
+  })).sort((a, b) => a.z - b.z);
+
+  const drawHeart = (angle, { face, side }) => {
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    for (let i = 0; i < LAYERS; i++) {
+      const t = (i / (LAYERS - 1)) * 2 - 1;                 // -1: mặt sau, 1: mặt trước
+      const round = 1 - 0.22 * t * t;                       // bo tròn cạnh
+      ctx.save();
+      ctx.translate(t * Math.sign(cos || 1) * sin * THICK / 2, 0);
+      ctx.scale(Math.max(Math.abs(cos), 0.1) * round, round);
+      ctx.fillStyle = i === LAYERS - 1 ? face : side;
+      ctx.fill(heart);
+      ctx.restore();
+    }
+  };
+
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#f4b3bd";
     for (const f of items) {
-      f.y -= f.speed * dt;
-      if (f.y < -24) { f.y = h + 24; f.x = Math.random(); }
+      f.y -= f.speed * (0.6 + f.z) * dt;
+      if (f.y < -40) { f.y = h + 40; f.x = Math.random(); }
+      const size = (0.4 + f.z * 0.8) * Math.min(1, Math.max(0, f.y / (h * 0.2)));   // nhỏ dần khi lên cao
+      if (!size) continue;
       ctx.save();
-      ctx.globalAlpha = 0.75 * Math.min(1, Math.max(0, f.y / (h * 0.3)));
-      ctx.translate(f.x * w + Math.sin(now / 1600 + f.phase) * 16, f.y);
-      ctx.rotate(Math.sin(now / 1900 + f.phase) * 0.35);
-      ctx.scale(f.size, f.size);
-      ctx.fill(heart);
+      ctx.translate(f.x * w + Math.sin(now / 1600 + f.phase) * 16 - view.x * f.z * 40, f.y - view.y * f.z * 24);
+      ctx.rotate(Math.sin(now / 1900 + f.phase) * 0.3);
+      ctx.scale(size, size);
+      drawHeart(Math.sin((now / 1000) * f.turn + f.phase), f.z < 0.4 ? FAR : NEAR);
       ctx.restore();
     }
     requestAnimationFrame(frame);

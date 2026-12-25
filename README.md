@@ -4,8 +4,8 @@ Trang cá nhân một trang, lấy cảm hứng từ [guns.lol](https://guns.lol
 
 ## Tính năng
 
-- Nền ảnh hoặc video, trái tim bay, màn hình "click to enter"
-- Nhân vật đứng bên trái, card thông tin bên phải nghiêng nhẹ theo chuột
+- Nền ảnh hoặc video, trái tim 3D bay, màn hình "click to enter"
+- Nhân vật đứng bên trái, card 3D nhiều lớp bên phải nghiêng theo chuột (tự đung đưa trên điện thoại)
 - Avatar viền vàng, bướm vỗ cánh và đốm sáng
 - Dòng giới thiệu tự gõ chữ
 - Trình phát nhạc: phát/dừng, tua, chuyển bài, âm lượng
@@ -47,7 +47,7 @@ Sửa phần `CONFIG` ở đầu `js/script.js`:
 | `viewsBase` | Số lượt xem khởi đầu |
 | `hearts` | Số trái tim bay, `0` để tắt |
 | `protectImages` | Chặn chuột phải, kéo thả và nhấn giữ để lưu ảnh (`true` / `false`) |
-| `tilt` | Hiệu ứng nghiêng của card |
+| `tilt` | Hiệu ứng nghiêng 3D của card và nhân vật (`true` / `false`) |
 
 Tiêu đề tab, mô tả và icon trang nằm trong thẻ `<head>` của `index.html`.
 
