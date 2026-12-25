@@ -32,7 +32,7 @@ const CONFIG = {
 
   // Thêm nhiều bài vào danh sách để dùng nút trước / tiếp
   tracks: [
-    { title: "Montagem Nada Tropica", src: "assets/music/montagem-nada-tropica.mp3", cover: "https://i.postimg.cc/PxHJ4g54/Male.png" },
+    { title: "Montagem Nada Tropica", src: "assets/music/montagem-nada-tropica.mp3", cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/d5/1a/2dd51a0f-982e-b867-85fe-7fdf425ad803/199350379369.jpg/300x300bb.jpg" },
   ],
   volume: 0.5,
 
